@@ -10,14 +10,14 @@ fi
 export PORT=8765
 export MALSSUMCUT_DEV_URL="http://${LAN_IP}:${PORT}"
 export MALSSUMCUT_DATA_DIR="$PWD/.local-dev-data"
-export BETA_INVITE_CODE="$(.venv/bin/python -c 'import secrets; print(secrets.token_hex(4))')"
+export EXPO_PUBLIC_LOCAL_TEST=1
 export EXPO_PUBLIC_API_URL="$MALSSUMCUT_DEV_URL"
 export REACT_NATIVE_PACKAGER_HOSTNAME="$LAN_IP"
 export EXPO_NO_TELEMETRY=1
 echo "같은 Wi-Fi에서 Expo Go로 QR을 스캔하세요."
-echo "가입 초대 코드: $BETA_INVITE_CODE"
+echo "로컬 테스트는 말씀컷 로그인 없이 시작합니다."
 echo "서버 주소: $MALSSUMCUT_DEV_URL"
-echo "테스트용 이메일과 재사용하지 않는 비밀번호만 사용하세요. 종료는 Ctrl+C입니다."
+echo "같은 Wi-Fi에서 서버에 접근할 수 있어요. 민감한 영상은 사용하지 마세요. 종료는 Ctrl+C입니다."
 .venv/bin/python local_server.py &
 SERVER_PID=$!
 trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT INT TERM

@@ -91,7 +91,7 @@ class Handler(BaseHTTPRequestHandler):
             return ""
 
     def identity(self):
-        return hosted_auth.user_id(self.token()) if PUBLIC_URL else 0
+        return hosted_auth.user_id(self.token()) if HOSTED_URL else 0
 
     def redirect(self, target):
         self.send_response(303)
@@ -163,7 +163,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.valid_host():
             return self.reply(403, {"error": "허용되지 않은 주소예요."})
         path = urlsplit(self.path).path
-        if PUBLIC_URL:
+        if HOSTED_URL:
             if path in ("/login.html", "/login.js", "/privacy.html", "/privacy-contact.js"):
                 name = path[1:]
                 body = (("document.getElementById('contact').textContent = " + json.dumps(os.environ.get("SUPPORT_CONTACT", "서비스 운영자가 공개한 지원 연락처를 이용해 주세요.")) + ";").encode() if name == "privacy-contact.js" else (ROOT / name).read_bytes())
@@ -198,7 +198,7 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("/api/jobs/"):
             with LOCK:
                 job = JOBS.get(path.rsplit("/", 1)[-1])
-                data = {k: v for k, v in job.items() if k != "owner"} if job and (not PUBLIC_URL or job.get("owner") == uid) else None
+                data = {k: v for k, v in job.items() if k != "owner"} if job and (not HOSTED_URL or job.get("owner") == uid) else None
             return self.reply(200 if data else 404, data or {"error": "작업을 찾을 수 없어요."})
         name = ASSETS.get(path)
         if not name:
@@ -220,12 +220,14 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin")
         if not self.valid_host():
             return self.reply(403, {"error": "허용되지 않은 주소예요."})
-        if PUBLIC_URL and path.startswith("/api/auth/"):
+        if HOSTED_URL and path.startswith("/api/auth/"):
             return self.auth_post(path)
         uid = self.identity()
         if uid is None:
             return self.reply(401, {"error": "로그인이 필요해요."})
-        if PUBLIC_URL:
+        if DEV_URL:
+            valid_origin = origin == DEV_URL or (not origin and self.headers.get("X-Malssumcut-Client") == "mobile")
+        elif HOSTED_URL:
             valid_origin = origin == PUBLIC_URL or (not origin and self.headers.get("Authorization", "").startswith("Bearer "))
         else:
             valid_origin = origin == "http://" + self.headers.get("Host", "") or (not origin and self.headers.get("X-Malssumcut-Client") == "mobile")

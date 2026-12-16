@@ -99,6 +99,6 @@ Render에서 GitHub 저장소를 연결하고 Blueprint를 선택하면 HTTPS �
 
 ### 무료 모바일 로컬 테스트 (macOS)
 
-노트북과 휴대폰을 같은 Wi-Fi에 연결하고 휴대폰에 Expo Go를 설치하세요. `start-mobile-dev.command`를 실행하면 터미널에 QR과 가입 초대 코드가 표시됩니다. Expo Go에서 QR을 스캔하고 코드로 테스트 계정을 만드세요. 종료는 Ctrl+C입니다.
+노트북과 휴대폰을 같은 Wi-Fi에 연결하고 휴대폰에 Expo Go를 설치하세요. `start-mobile-dev.command`를 실행하면 터미널에 QR이 표시됩니다. Expo Go에서 QR을 스캔하면 말씀컷 가입 없이 편집을 시작합니다. iPhone에서는 Expo Go와 노트북 Expo CLI에 같은 Expo 계정으로 로그인해야 합니다. 종료는 Ctrl+C입니다.
 
 개발용 연결은 같은 네트워크에서 HTTP로 열립니다. 실제 계정 비밀번호나 민감한 예배 영상은 사용하지 마세요. 데이터는 `.local-dev-data/`에 저장됩니다. 기본 `start.command`는 계속 노트북 내부에서만 열립니다. 스토어 출시에는 별도의 HTTPS 서버와 개발자 계정, 서명 및 심사가 필요합니다.

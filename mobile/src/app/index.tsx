@@ -16,6 +16,7 @@ type Selection = { kind: Kind; start: string; end: string };
 const kinds = Object.keys(labels) as Kind[];
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const seconds = (n: number) => String(Math.round(n * 10) / 10);
+const localTest = __DEV__ && process.env.EXPO_PUBLIC_LOCAL_TEST === '1';
 const baseDefault = (process.env.EXPO_PUBLIC_API_URL || '').replace(/\/$/, '');
 
 function Preview({ uri, start }: { uri: string; start: number | null }) {
@@ -36,7 +37,7 @@ function Button({ title, onPress, disabled = false, secondary = false }: {
 export default function Home() {
   const [base, setBase] = useState(baseDefault);
   const [token, setToken] = useState('');
-  const [loaded, setLoaded] = useState(Platform.OS === 'web');
+  const [loaded, setLoaded] = useState(Platform.OS === 'web' || localTest);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [invite, setInvite] = useState('');
@@ -50,7 +51,7 @@ export default function Home() {
   const [settings, setSettings] = useState(false);
 
   useEffect(() => {
-    if (Platform.OS === 'web') return;
+    if (Platform.OS === 'web' || localTest) return;
     Promise.all([SecureStore.getItemAsync('server'), SecureStore.getItemAsync('session')])
       .then(([server, session]) => { if (server) setBase(server); if (server && session) setToken(session); })
       .catch(() => {}).finally(() => setLoaded(true));
@@ -71,7 +72,7 @@ export default function Home() {
     if (!response.ok) throw new Error(data.error || '서버 요청에 실패했어요.');
     return data;
   }
-  const authHeaders = () => ({ Authorization: 'Bearer ' + token, 'X-Malssumcut-Client': 'mobile' });
+  const authHeaders = (): Record<string, string> => localTest ? { 'X-Malssumcut-Client': 'mobile' } : { Authorization: 'Bearer ' + token, 'X-Malssumcut-Client': 'mobile' };
   async function account(action: 'login' | 'register') {
     setMessage(''); setBusy('로그인 중');
     try {
@@ -191,7 +192,7 @@ export default function Home() {
     <Text style={styles.eyebrow}>MALSSUMCUT</Text>
     <Text style={styles.title}>말씀컷</Text>
     <Text style={styles.subtitle}>예배 영상에서 필요한 순서를 골라 하나의 영상으로 편집하세요.</Text>
-    {!loaded ? <Text>불러오는 중</Text> : !token ? <View style={styles.card}>
+    {!loaded ? <Text>불러오는 중</Text> : !token && !localTest ? <View style={styles.card}>
       <Text style={styles.heading}>계정 연결</Text>
       <Text style={styles.note}>영상은 분석과 편집을 위해 연결된 서버로 전송돼요.</Text>
       <TextInput style={styles.input} value={base} onChangeText={setBase} placeholder="https://서버주소" autoCapitalize="none" keyboardType="url" />
@@ -231,13 +232,13 @@ export default function Home() {
         <Button title="선택 영상 편집" disabled={!!busy || !selected.length} onPress={() => void render()} />
         {output && <Button title="완성 영상 저장·공유" secondary onPress={() => void share()} />}
       </View>}
-      <Button secondary title="계정 설정" onPress={() => setSettings(!settings)} />
+      {!localTest && <><Button secondary title="계정 설정" onPress={() => setSettings(!settings)} />
       {settings && <View style={styles.card}>
         <TextInput style={styles.input} value={password} onChangeText={setPassword} secureTextEntry placeholder="삭제 시 비밀번호 입력" />
         <Button secondary title="로그아웃" disabled={!!busy} onPress={() => void logout()} />
         <Button secondary title="계정 삭제" disabled={!!busy} onPress={confirmDelete} />
         <Button secondary title="웹 말씀컷 열기" onPress={() => void Linking.openURL(serverUrl())} />
-      </View>}
+      </View>}</>}
     </>}
     {!!busy && <Text style={styles.notice}>{busy}… 앱을 열어 둬 주세요.</Text>}
     {!!message && <Text accessibilityRole="alert" style={styles.notice}>{message}</Text>}
