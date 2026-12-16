@@ -42,22 +42,20 @@
           <div class="editor-grid"><div class="preview-wrap"><video id="video" controls playsinline></video><div class="video-empty hidden" id="video-empty">브라우저에서 미리보기를 지원하지 않는 형식이에요.</div></div>
             <aside class="analysis-panel">
               <div class="panel-kicker"><span class="sparkle">✳</span> 예배 구간 제안</div>
-              <h2>어떤 순서를 찾을까요?</h2>
-              <p class="panel-copy">로컬 Whisper가 음성을 글로 바꾸고, 순서 전환 표현으로 구간을 제안해요.</p>
-              <fieldset class="order-checks" id="order-options">
-                <legend>합칠 예배 순서 <small>최대 2개</small></legend>
-                <label><input type="checkbox" data-order="sermon" checked> 설교</label>
-                <label><input type="checkbox" data-order="reading"> 성경봉독</label>
-                <label><input type="checkbox" data-order="praise"> 찬양</label>
-                <label><input type="checkbox" data-order="group_prayer"> 기도회</label>
-              </fieldset>
+              <h2>어떤 영상을 만들까요?</h2>
+              <p class="panel-copy">요청을 입력하면 Whisper 음성 분석으로 해당 구간을 제안해요.</p>
+              <form id="edit-request-form" class="edit-request-form">
+                <label for="edit-request">AI 편집 요청</label>
+                <textarea id="edit-request" rows="3" maxlength="300" placeholder="예: 설교랑 기도회만 편집해서 합쳐줘" required></textarea>
+                <small>설교, 성경봉독, 찬양, 기도회 중 최대 두 순서를 문장으로 요청하세요.</small>
+                <button class="primary-button" id="find-sermon" type="submit">✳ 요청으로 구간 제안</button>
+              </form>
               <div class="selected-orders" id="selected-orders" aria-label="구간별 시간 편집"></div>
               <div class="hint hidden" id="combined-warning" role="status"></div>
-              <div class="local-analysis-status" id="local-analysis-status" role="status" aria-live="polite">영상을 불러오면 로컬 분석을 시작해요.</div>
+              <div class="local-analysis-status" id="local-analysis-status" role="status" aria-live="polite">영상을 선택하고 편집 요청을 입력해 주세요.</div>
               <label class="candidate-label hidden" id="candidate-label">구간 후보<select id="candidate-select"></select></label>
               <div class="time-fields"><label>시작 시간<input id="start-time" type="text" inputmode="numeric" value="00:00" aria-label="선택 구간 시작 시간"/></label><span class="time-dash">—</span><label>끝 시간<input id="end-time" type="text" inputmode="numeric" value="00:00" aria-label="선택 구간 끝 시간"/></label></div>
               <div class="duration-pill" id="duration-pill">영상 정보를 확인하는 중</div>
-              <button class="primary-button" id="find-sermon"><span>✳</span> 브라우저 AI 분석 시작 / 다시 제안</button>
               <div class="hint" id="analysis-hint">제안은 전환 표현을 기준으로 하므로 시작과 끝을 미리 확인해 주세요.</div>
             </aside></div>
           <section class="transcript-card" id="transcript-card"><div class="transcript-header"><div><div class="panel-kicker"><span class="sparkle">✳</span> 음성 분석 자막·원고</div><h2>자막에서 구간 단서를 찾아요.</h2><p>SRT 또는 VTT 자막을 불러오면 문장을 고치고, 자막 시각으로 시작·끝 후보를 제안할 수 있어요.</p></div><div class="transcript-tools"><input type="file" id="transcript-file" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden /><button class="secondary-button" id="load-transcript">SRT / VTT 불러오기</button><button class="secondary-button" id="download-srt" disabled>수정 자막 저장</button></div></div><div class="transcript-empty" id="transcript-empty"><span>▤</span><strong>자막 파일이 아직 없어요</strong><small>YouTube 자막 파일이나 방송 프로그램에서 내보낸 SRT/VTT를 선택해 주세요.</small></div><div class="transcript-loaded hidden" id="transcript-loaded"><div class="transcript-toolbar"><span id="transcript-info">자막 0줄</span><input id="transcript-search" type="search" placeholder="자막에서 찾기" aria-label="자막 검색" /><button class="text-button" id="suggest-from-transcript">자막으로 설교 제안</button></div><div class="transcript-rows" id="transcript-rows"></div></div><div class="transcript-hint" id="transcript-hint">자막 분석은 도입·마무리 표현을 찾는 보조 기능이에요. 영상과 함께 확인해 주세요.</div></section>
@@ -87,6 +85,7 @@
   <div class="modal-backdrop mockup-backdrop hidden" id="mockup-modal"><section class="mockup-modal" role="dialog" aria-modal="true" aria-labelledby="mockup-title"><button class="modal-close" id="mockup-close" aria-label="시안 닫기">×</button><div class="mockup-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> SAMPLE EDITOR</div><h2 id="mockup-title">AI가 찾은 설교 구간을<br class="mockup-mobile-break"/> 미리 보고 다듬어요.</h2><p>아래 시간과 문구는 편집 흐름을 보여주기 위한 예시예요.</p></div><span class="sample-badge">시안 · 샘플 영상</span></div><div class="mockup-body"><div class="mockup-left"><div class="sample-player"><div class="sample-cross"></div><div class="sample-lights"></div><button class="sample-play" aria-label="샘플 재생">▶</button><span class="sample-video-caption">주일예배 · 말씀 선포</span><span class="sample-video-time">18:42 / 47:16</span></div><div class="mock-transcript"><span class="transcript-time">18:39</span><div><strong>설교 시작 단서</strong><p>“오늘 우리에게 주시는 말씀을 함께 나누겠습니다.”</p></div><span class="cue-tag">말씀 도입</span></div><div class="mock-transcript muted-transcript"><span class="transcript-time">47:11</span><div><strong>설교 마침 단서</strong><p>“이 말씀을 붙들고 함께 기도하겠습니다.”</p></div><span class="cue-tag end-cue">마무리</span></div></div><aside class="mockup-right"><div class="suggestion-label"><span class="suggestion-dot"></span> 설교 구간 제안 <span class="sample-confidence">예시 91%</span></div><div class="mock-range-fields"><label>시작<input value="18:42" aria-label="예시 설교 시작 시간" readonly /></label><span>—</span><label>끝<input value="47:16" aria-label="예시 설교 끝 시간" readonly /></label></div><div class="mock-range-duration">설교 약 28분 34초</div><div class="mock-cues"><strong>이런 단서를 함께 살펴요</strong><span>말씀 도입 표현</span><span>설교자 화자 전환</span><span>마무리 기도 전환</span></div><div class="mockup-timeline-wrap"><div class="mockup-timeline-title"><strong>전체 예배 타임라인</strong><small>1:03:20</small></div><div class="mockup-ruler"><span>00:00</span><span>15:50</span><span>31:40</span><span>47:30</span><span>1:03:20</span></div><div class="mockup-track"><i class="mock-sermon-range"><b></b><em>설교 후보</em><b></b></i><i class="mock-playhead"></i></div><div class="mock-track-legend"><span>예배 영상 전체</span><span><i></i> 검토할 구간</span></div></div><div class="mockup-actions"><button class="mock-preview-button" id="mock-preview">▶ 합친 구간 미리보기</button><button class="mock-adjust-button" id="mock-adjust">확인 후 구간 사용</button></div><div class="mockup-feedback hidden" id="mock-feedback" role="status">예시 화면이에요. 실제 영상에서는 미리보기 후 시작·끝을 조정할 수 있어요.</div></aside></div><div class="mockup-footer"><span>AI 추천은 초안이에요. 미리보기 후 사람이 확인하고 게시해요.</span><button id="mockup-done">닫기</button></div></section></div>
   <script src="config.js"></script>
   <script src="app.js"></script>
+  <script src="edit-request.js"></script>
   <script src="local-analysis.js"></script>
   <script src="hosted-ui.js"></script>
   <script src="cloud-drafts.js"></script>

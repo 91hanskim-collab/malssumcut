@@ -94,3 +94,11 @@
   .sidebar .sidebar-bottom{order:1}
   .sidebar .nav-item,.sidebar .nav-item.active,.sidebar .nav-item:not(.active){order:2;flex:1}
 }
+
+.edit-request-form{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.edit-request-form label{font-size:13px;font-weight:700;color:#405a49}
+.edit-request-form textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:78px;border:1px solid #ccdace;border-radius:8px;padding:10px;background:#fff;color:#243e31;font:inherit;font-size:14px;line-height:1.5}
+.edit-request-form textarea:focus{outline:2px solid #709a77;outline-offset:1px}
+.edit-request-form small{font-size:12px;line-height:1.5;color:#617469}
+.edit-request-form .primary-button{width:100%;margin:0}
+@media(max-width:760px){.edit-request-form textarea{font-size:16px}}

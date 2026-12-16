@@ -1,11 +1,13 @@
 // Select up to two service orders and retain each order's editable range.
 const orderNames={sermon:'설교',reading:'성경봉독',praise:'찬양',group_prayer:'기도회'};
-const orderChecks=[...document.querySelectorAll('[data-order]')];
+const requestForm=document.querySelector('#edit-request-form');
+const requestInput=document.querySelector('#edit-request');
+let requestOptions={startBefore:0,endAfter:0};
 const analysisStatus=document.querySelector('#local-analysis-status');
 const candidateLabel=document.querySelector('#candidate-label');
 const candidateSelect=document.querySelector('#candidate-select');
 const selectedList=document.querySelector('#selected-orders');
-let selectedOrders=['sermon'], activeOrder='sermon', localResult=null, analysisRunning=false, analyzedFile=null;
+let selectedOrders=[], activeOrder=null, localResult=null, analysisRunning=false, analyzedFile=null;
 let orderRanges={}, candidateIndexes={}, pendingOrderDraft=null;
 function restoreOrderDraft(d){
   const keys=(d.orders||['sermon']).filter(k=>Object.hasOwn(orderNames,k)).slice(0,2);
@@ -47,10 +49,6 @@ function updateSelectionSummary(){
 }
 function renderOrderControls(){
   document.querySelector('#suggest-from-transcript').disabled=activeOrder!=='sermon';
-  orderChecks.forEach(input=>{
-    input.checked=selectedOrders.includes(input.dataset.order);
-    input.disabled=!input.checked&&selectedOrders.length>=2;
-  });
   selectedList.replaceChildren();
   selectedOrders.forEach(key=>{
     const button=document.createElement('button');button.type='button';
@@ -64,11 +62,25 @@ function renderOrderControls(){
   });
   updateSelectionSummary();
 }
+function candidateRange(c){
+  return {start:clamp(c.start-requestOptions.startBefore,0,duration),end:clamp(c.end+requestOptions.endAfter,0,duration)};
+}
+function applyAnalyzedRequest(){
+  orderRanges={};candidateIndexes={};
+  for(const key of selectedOrders){
+    const c=localResult?.candidates?.[key]?.[0];
+    if(c)orderRanges[key]=candidateRange(c);
+  }
+  loadActiveOrder();
+  const missing=selectedOrders.filter(key=>!orderRanges[key]);
+  if(missing.length)analysisStatus.textContent=missing.map(key=>orderNames[key]).join('·')+' 전환 단서를 찾지 못했어요. 해당 구간의 시간을 직접 지정해 주세요.';
+  else if(selectedOrders.length)analysisStatus.textContent='요청한 구간을 제안했어요. 미리보기로 시작과 끝을 확인해 주세요.';
+}
 function useCandidate(index){
   const c=localResult?.candidates?.[activeOrder]?.[index];
   if(!c)return;
   candidateIndexes[activeOrder]=index;
-  const start=clamp(c.start,0,duration),end=clamp(c.end,0,duration);
+  const {start,end}=candidateRange(c);
   orderRanges[activeOrder]={start,end};
   startInput.value=fmt(start);endInput.value=fmt(end);
   document.querySelector('.selection-label').textContent=orderNames[activeOrder]+' 구간';
@@ -82,7 +94,7 @@ function loadActiveOrder(){
   candidateLabel.classList.toggle('hidden',!candidates.length);
   if(!activeOrder){
     startInput.value='00:00';endInput.value='00:00';
-    analysisStatus.textContent='예배 순서를 한 개 또는 두 개 체크해 주세요.';
+    analysisStatus.textContent='AI 편집 요청을 입력해 주세요.';
     renderOrderControls();updateRange();return;
   }
   candidates.forEach((c,i)=>{
@@ -102,42 +114,25 @@ function loadActiveOrder(){
   document.querySelector('.selection-label').textContent=orderNames[activeOrder]+' 구간';
   renderOrderControls();updateRange();
 }
-orderChecks.forEach(input=>input.addEventListener('change',()=>{
-  saveActiveRange();
-  const key=input.dataset.order;
-  if(input.checked){
-    if(selectedOrders.length>=2){input.checked=false;return}
-    selectedOrders.push(key);activeOrder=key;
-  }else{
-    selectedOrders=selectedOrders.filter(k=>k!==key);
-    if(activeOrder===key)activeOrder=selectedOrders[0]||null;
-  }
-  loadActiveOrder();
-}));
 candidateSelect.addEventListener('change',()=>useCandidate(Number(candidateSelect.value)));
 
 async function analyzeLocally(){
   if(!currentFile||!duration||analysisRunning)return;
   const file=currentFile;
   analysisRunning=true;localResult=null;analyzedFile=file;orderRanges={};candidateIndexes={};
-  if(!window.APP_CONFIG?.browserProcessing){selectedOrders=['sermon'];activeOrder='sermon'}
   loadActiveOrder();
   const change=document.querySelector('#change-video');change.disabled=true;
-  const retry=document.querySelector('#find-sermon');retry.disabled=true;
+  const retry=document.querySelector('#find-sermon');retry.disabled=true;requestInput.disabled=true;
   try{
     if(window.APP_CONFIG?.browserProcessing){
       const {analyze}=await import('./browser-engine.js');
       const result=await analyze(file,duration,message=>{analysisStatus.textContent=message});
       if(currentFile!==file)return;
-      localResult=result;orderRanges={};candidateIndexes={};
-      for(const key of selectedOrders){
-        const c=result.candidates?.[key]?.[0];
-        if(c)orderRanges[key]={start:clamp(c.start,0,duration),end:clamp(c.end,0,duration)};
-      }
+      localResult=result;
       transcriptCues=result.cues;currentTranscriptName='Whisper 자막';
       document.querySelector('#transcript-search').value='';renderTranscript();
       document.querySelector('#transcript-hint').textContent='Whisper가 만든 자막이에요. 인식 오류가 있을 수 있어요.';
-      loadActiveOrder();
+      applyAnalyzedRequest();
       if(pendingOrderDraft&&(!pendingOrderDraft.fileName||pendingOrderDraft.fileName===file.name)){restoreOrderDraft(pendingOrderDraft);pendingOrderDraft=null}
       return;
     }
@@ -155,31 +150,35 @@ async function analyzeLocally(){
       if(!reply.ok||job.state==='error')throw new Error(job.error||'분석 작업을 확인할 수 없어요.');
       if(job.state==='done'){
         if(currentFile!==file)return;
-        localResult=job.result;orderRanges={};candidateIndexes={};
-        for(const key of selectedOrders){
-          const c=localResult.candidates?.[key]?.[0];
-          if(c)orderRanges[key]={start:clamp(c.start,0,duration),end:clamp(c.end,0,duration)};
-        }
+        localResult=job.result;
         transcriptCues=localResult.cues;currentTranscriptName='Whisper 로컬 자막';
         document.querySelector('#transcript-search').value='';renderTranscript();
         document.querySelector('#transcript-hint').textContent='Whisper가 만든 자막이에요. 인식 오류가 있을 수 있어요.';
-        loadActiveOrder();
+        applyAnalyzedRequest();
         if(pendingOrderDraft&&(!pendingOrderDraft.fileName||pendingOrderDraft.fileName===file.name)){restoreOrderDraft(pendingOrderDraft);pendingOrderDraft=null}
         return;
       }
     }
   }catch(err){analysisStatus.textContent=err.message||'로컬 분석에 실패했어요.';analyzedFile=null}
-  finally{analysisRunning=false;change.disabled=false;retry.disabled=false}
+  finally{analysisRunning=false;change.disabled=false;retry.disabled=false;requestInput.disabled=false}
 }
 video.addEventListener('loadedmetadata',()=>{
-  if(window.APP_CONFIG?.browserProcessing){
-    if(currentFile!==analyzedFile){
-      localResult=null;analyzedFile=null;orderRanges={};candidateIndexes={};loadActiveOrder();
-      analysisStatus.textContent='브라우저 AI 분석 시작을 눌러 주세요. 첫 실행에 모델과 영상 도구를 내려받아요. 영상은 기기에서 처리돼요.';
-    }
-  }else if(currentFile!==analyzedFile)analyzeLocally();
+  if(currentFile!==analyzedFile){
+    localResult=null;analyzedFile=null;orderRanges={};candidateIndexes={};
+    selectedOrders=[];activeOrder=null;requestOptions={startBefore:0,endAfter:0};
+    loadActiveOrder();
+    analysisStatus.textContent='편집 요청을 입력해 주세요. 첫 분석에는 Whisper와 영상 도구를 내려받으며 영상은 기기에서 처리돼요.';
+  }
 });
-document.querySelector('#find-sermon').addEventListener('click',()=>{
-  if(localResult){delete orderRanges[activeOrder];loadActiveOrder()}else analyzeLocally();
+requestForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(analysisRunning)return;
+  if(!currentFile||!duration){analysisStatus.textContent='영상을 먼저 선택해 주세요.';return}
+  const parsed=parseEditRequest(requestInput.value);
+  if(parsed.error){analysisStatus.textContent=parsed.error;return}
+  selectedOrders=parsed.orders;activeOrder=selectedOrders[0];
+  requestOptions={startBefore:parsed.startBefore,endAfter:parsed.endAfter};
+  if(localResult&&analyzedFile===currentFile)applyAnalyzedRequest();
+  else await analyzeLocally();
 });
 renderOrderControls();
