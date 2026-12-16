@@ -39,6 +39,7 @@ export default function Home() {
   const [loaded, setLoaded] = useState(Platform.OS === 'web');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [invite, setInvite] = useState('');
   const [file, setFile] = useState<{ uri: string; name: string } | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [selected, setSelected] = useState<Selection[]>([]);
@@ -73,7 +74,7 @@ export default function Home() {
       const url = serverUrl();
       const data = await jsonResponse(await fetch(url + '/api/auth/' + action, {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Malssumcut-Client': 'mobile' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, invite }),
       }));
       if (!data.token) throw new Error('호스팅 서버 계정 연결이 필요해요.');
       if (Platform.OS !== 'web') {
@@ -192,6 +193,7 @@ export default function Home() {
       <TextInput style={styles.input} value={base} onChangeText={setBase} placeholder="https://서버주소" autoCapitalize="none" keyboardType="url" />
       <TextInput style={styles.input} value={email} onChangeText={setEmail} placeholder="이메일" autoCapitalize="none" keyboardType="email-address" />
       <TextInput style={styles.input} value={password} onChangeText={setPassword} placeholder="비밀번호 12자 이상" secureTextEntry />
+      <TextInput style={styles.input} value={invite} onChangeText={setInvite} placeholder="베타 초대 코드 (가입 시)" autoCapitalize="none" />
       <Button title="로그인" disabled={!!busy} onPress={() => void account('login')} />
       <Button title="계정 만들기" secondary disabled={!!busy} onPress={() => void account('register')} />
       <Button title="개인정보 안내" secondary onPress={() => { try { void Linking.openURL(serverUrl() + '/privacy.html'); } catch (e) { setMessage(String(e)); } }} />

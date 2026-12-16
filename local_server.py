@@ -1,5 +1,6 @@
 """Loopback-only server for the editor and local Whisper jobs."""
 import json
+import hmac
 import mimetypes
 import os
 import shutil
@@ -18,7 +19,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 PORT = int(os.environ.get("PORT", "8000"))
-PUBLIC_URL = os.environ.get("MALSSUMCUT_PUBLIC_URL", "").rstrip("/")
+PUBLIC_URL = (os.environ.get("MALSSUMCUT_PUBLIC_URL") or os.environ.get("RENDER_EXTERNAL_URL", "")).rstrip("/")
 PUBLIC_HOST = urlsplit(PUBLIC_URL).netloc if PUBLIC_URL else ""
 if PUBLIC_URL and (urlsplit(PUBLIC_URL).scheme != "https" or not PUBLIC_HOST or urlsplit(PUBLIC_URL).path):
     raise ValueError("MALSSUMCUT_PUBLIC_URL must be an HTTPS origin")
@@ -121,6 +122,10 @@ class Handler(BaseHTTPRequestHandler):
                 if len(q) >= 20:
                     return self.reply(429, {"error": "잠시 후 다시 시도해 주세요."})
                 q.append(now)
+        if path == "/api/auth/register" and os.environ.get("BETA_INVITE_CODE"):
+            provided = str(data.get("invite", "")).encode()
+            if not hmac.compare_digest(provided, os.environ["BETA_INVITE_CODE"].encode()):
+                return self.reply(403, {"error": "베타 초대 코드를 확인해 주세요."})
         if path in ("/api/auth/login", "/api/auth/register"):
             token = hosted_auth.authenticate(email, password, path.endswith("register"))
             if not token:
@@ -139,6 +144,8 @@ class Handler(BaseHTTPRequestHandler):
         return self.account_reply(200, {"ok": True}, clear=not mobile)
 
     def do_GET(self):
+        if urlsplit(self.path).path == "/healthz":
+            return self.reply(200, {"ok": True})
         if not self.valid_host():
             return self.reply(403, {"error": "허용되지 않은 주소예요."})
         path = urlsplit(self.path).path

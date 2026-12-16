@@ -88,3 +88,11 @@ docker run --rm -p 127.0.0.1:8000:8000 -v malssumcut-data:/data \
 앞단에 HTTPS 리버스 프록시를 두고 원래 Host를 전달하세요. 영구 볼륨에는 계정 DB와 Whisper 모델 캐시가 저장됩니다. 첫 분석에서 모델 다운로드가 발생합니다. CPU와 메모리가 충분한 지속 실행 서버가 필요합니다. 한 번에 한 영상 작업만 처리하며 파일당 제한은 2GB입니다. YouTube 연결에는 Google Cloud의 웹 OAuth 클라이언트에 실제 HTTPS 원본을 등록하고 `GOOGLE_WEB_CLIENT_ID` 환경 변수를 설정해야 합니다. Google 테스트 사용자 및 앱 검증 상태도 확인하세요.
 
 이 구성은 비공개 베타용입니다. 공개 서비스 전에 업로드 재개, 작업 큐·시간 제한, 디스크 할당량, 장애 후 임시 파일 정리, 이메일 검증·비밀번호 재설정, 프록시 요청 제한, 백업·모니터링과 개인정보 처리방침의 운영자 연락처 및 법적 검토를 보완하세요. 결제 기능은 없습니다. 프록시의 본문 크기와 시간 제한은 영상 업로드 및 편집 시간에 맞춰 설정해야 합니다.
+
+### Render 베타 배포
+
+`render.yaml`은 Render Blueprint 예시입니다. 적용 시 2 CPU/4GB 서비스와 5GB 디스크가 생성되며 비용이 발생합니다. 현재 가격은 [Render 가격표](https://render.com/pricing)를 확인하세요. 서비스와 디스크 비용 외에 전송량 비용이 발생할 수 있습니다. 계정 소유자가 비용을 확인한 뒤 적용하세요.
+
+Render에서 GitHub 저장소를 연결하고 Blueprint를 선택하면 HTTPS 주소가 자동 설정됩니다. 자동 배포는 꺼져 있습니다. 생성된 `BETA_INVITE_CODE`는 베타 참가자에게만 전달하세요. Google 업로드는 실제 HTTPS 주소를 OAuth 승인 원본에 추가하고 `GOOGLE_WEB_CLIENT_ID`를 설정해야 합니다. 지원 연락처는 `SUPPORT_CONTACT`에 설정하세요.
+
+모바일 빌드 전에는 EAS 프로젝트에 `EXPO_PUBLIC_API_URL`을 배포된 HTTPS 주소로 설정하세요. 공개 스토어 출시 전 베타 운영과 보안·개인정보 검토가 필요합니다.

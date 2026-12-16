@@ -1,0 +1,18 @@
+# Paid beta configuration. Review compute and disk charges before applying.
+services:
+  - type: web
+    name: malssumcut
+    runtime: docker
+    plan: 2c-4g
+    region: singapore
+    healthCheckPath: /healthz
+    autoDeployTrigger: off
+    disk:
+      name: malssumcut-data
+      mountPath: /data
+      sizeGB: 5
+    envVars:
+      - key: MALSSUMCUT_DATA_DIR
+        value: /data
+      - key: BETA_INVITE_CODE
+        generateValue: true
