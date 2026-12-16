@@ -1,3 +1,7 @@
-// Local Google OAuth web client ID can be set in config.local.js.
-// Hosted deployments use the GOOGLE_WEB_CLIENT_ID environment variable.
-window.APP_CONFIG = { googleClientId: '' };
+// Publishable key only. Local Python server may override this configuration.
+window.APP_CONFIG = {
+  googleClientId: '',
+  browserProcessing: true,
+  supabaseUrl: 'https://laqebunzkzodsapvvysl.supabase.co',
+  supabasePublishableKey: 'sb_publishable_hqMBlrLQWe82G_F1tBfA6g_48JN9KKT'
+};

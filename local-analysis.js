@@ -120,10 +120,27 @@ async function analyzeLocally(){
   if(!currentFile||!duration||analysisRunning)return;
   const file=currentFile;
   analysisRunning=true;localResult=null;analyzedFile=file;orderRanges={};candidateIndexes={};
-  selectedOrders=['sermon'];activeOrder='sermon';loadActiveOrder();
+  if(!window.APP_CONFIG?.browserProcessing){selectedOrders=['sermon'];activeOrder='sermon'}
+  loadActiveOrder();
   const change=document.querySelector('#change-video');change.disabled=true;
   const retry=document.querySelector('#find-sermon');retry.disabled=true;
   try{
+    if(window.APP_CONFIG?.browserProcessing){
+      const {analyze}=await import('./browser-engine.js');
+      const result=await analyze(file,duration,message=>{analysisStatus.textContent=message});
+      if(currentFile!==file)return;
+      localResult=result;orderRanges={};candidateIndexes={};
+      for(const key of selectedOrders){
+        const c=result.candidates?.[key]?.[0];
+        if(c)orderRanges[key]={start:clamp(c.start,0,duration),end:clamp(c.end,0,duration)};
+      }
+      transcriptCues=result.cues;currentTranscriptName='Whisper 자막';
+      document.querySelector('#transcript-search').value='';renderTranscript();
+      document.querySelector('#transcript-hint').textContent='Whisper가 만든 자막이에요. 인식 오류가 있을 수 있어요.';
+      loadActiveOrder();
+      if(pendingOrderDraft&&(!pendingOrderDraft.fileName||pendingOrderDraft.fileName===file.name)){restoreOrderDraft(pendingOrderDraft);pendingOrderDraft=null}
+      return;
+    }
     analysisStatus.textContent='로컬 분석기 연결을 확인하고 있어요.';
     const status=await fetch('/api/status',{cache:'no-store'});
     if(!status.ok||!(await status.json()).ready)throw new Error('로컬 Whisper 서버가 필요해요. README의 실행 방법을 확인해 주세요.');
@@ -154,7 +171,14 @@ async function analyzeLocally(){
   }catch(err){analysisStatus.textContent=err.message||'로컬 분석에 실패했어요.';analyzedFile=null}
   finally{analysisRunning=false;change.disabled=false;retry.disabled=false}
 }
-video.addEventListener('loadedmetadata',()=>{if(currentFile!==analyzedFile)analyzeLocally()});
+video.addEventListener('loadedmetadata',()=>{
+  if(window.APP_CONFIG?.browserProcessing){
+    if(currentFile!==analyzedFile){
+      localResult=null;analyzedFile=null;orderRanges={};candidateIndexes={};loadActiveOrder();
+      analysisStatus.textContent='브라우저 AI 분석 시작을 눌러 주세요. 첫 실행에 모델과 영상 도구를 내려받아요. 영상은 기기에서 처리돼요.';
+    }
+  }else if(currentFile!==analyzedFile)analyzeLocally();
+});
 document.querySelector('#find-sermon').addEventListener('click',()=>{
   if(localResult){delete orderRanges[activeOrder];loadActiveOrder()}else analyzeLocally();
 });

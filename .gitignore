@@ -20,3 +20,5 @@ data/
 *.mobileprovision
 config.local.js
 .local-dev-data/
+
+supabase/.temp/

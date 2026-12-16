@@ -145,6 +145,10 @@ async function createSelectedClip(onProgress=()=>{}) {
   const ranges=getCombinedRanges(),error=combinedRangeError(ranges);
   if(!currentFile||error)throw new Error(error||'영상을 먼저 선택해 주세요.');
   onProgress(0);
+  if(window.APP_CONFIG?.browserProcessing){
+    const {render}=await import('./browser-engine.js');
+    return render(currentFile,ranges,onProgress);
+  }
   const response=await fetch('/api/render',{method:'POST',headers:{
     'X-Malssumcut-Local':'1','Content-Type':'application/octet-stream',
     'X-Malssumcut-Ranges':JSON.stringify(ranges.map(({start,end})=>({start,end})))
