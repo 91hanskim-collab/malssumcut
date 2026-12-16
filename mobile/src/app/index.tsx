@@ -58,7 +58,11 @@ export default function Home() {
 
   function serverUrl() {
     const url = base.trim().replace(/\/$/, '');
-    if (!/^https:\/\/[^/]+$/i.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2)(:\d+)?$/i.test(url))
+    const lan = /^http:\/\/(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3}):(\d+)$/.exec(url);
+    const privateLan = !!lan && lan.slice(1, 5).every(v => Number(v) <= 255) &&
+      (Number(lan[1]) === 10 || (Number(lan[1]) === 192 && Number(lan[2]) === 168) ||
+      (Number(lan[1]) === 172 && Number(lan[2]) >= 16 && Number(lan[2]) <= 31));
+    if (!/^https:\/\/[^/]+$/i.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2)(:\d+)?$/i.test(url) && !(__DEV__ && privateLan))
       throw new Error('HTTPS 서버 주소를 입력해 주세요.');
     return url;
   }

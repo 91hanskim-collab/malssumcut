@@ -19,3 +19,4 @@ data/
 *.keystore
 *.mobileprovision
 config.local.js
+.local-dev-data/

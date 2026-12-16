@@ -96,3 +96,9 @@ docker run --rm -p 127.0.0.1:8000:8000 -v malssumcut-data:/data \
 Render에서 GitHub 저장소를 연결하고 Blueprint를 선택하면 HTTPS 주소가 자동 설정됩니다. 자동 배포는 꺼져 있습니다. 생성된 `BETA_INVITE_CODE`는 베타 참가자에게만 전달하세요. Google 업로드는 실제 HTTPS 주소를 OAuth 승인 원본에 추가하고 `GOOGLE_WEB_CLIENT_ID`를 설정해야 합니다. 지원 연락처는 `SUPPORT_CONTACT`에 설정하세요.
 
 모바일 빌드 전에는 EAS 프로젝트에 `EXPO_PUBLIC_API_URL`을 배포된 HTTPS 주소로 설정하세요. 공개 스토어 출시 전 베타 운영과 보안·개인정보 검토가 필요합니다.
+
+### 무료 모바일 로컬 테스트 (macOS)
+
+노트북과 휴대폰을 같은 Wi-Fi에 연결하고 휴대폰에 Expo Go를 설치하세요. `start-mobile-dev.command`를 실행하면 터미널에 QR과 가입 초대 코드가 표시됩니다. Expo Go에서 QR을 스캔하고 코드로 테스트 계정을 만드세요. 종료는 Ctrl+C입니다.
+
+개발용 연결은 같은 네트워크에서 HTTP로 열립니다. 실제 계정 비밀번호나 민감한 예배 영상은 사용하지 마세요. 데이터는 `.local-dev-data/`에 저장됩니다. 기본 `start.command`는 계속 노트북 내부에서만 열립니다. 스토어 출시에는 별도의 HTTPS 서버와 개발자 계정, 서명 및 심사가 필요합니다.

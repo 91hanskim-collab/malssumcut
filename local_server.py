@@ -1,6 +1,7 @@
 """Loopback-only server for the editor and local Whisper jobs."""
 import json
 import hmac
+import ipaddress
 import mimetypes
 import os
 import shutil
@@ -19,9 +20,19 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 PORT = int(os.environ.get("PORT", "8000"))
-PUBLIC_URL = (os.environ.get("MALSSUMCUT_PUBLIC_URL") or os.environ.get("RENDER_EXTERNAL_URL", "")).rstrip("/")
+DEV_URL = os.environ.get("MALSSUMCUT_DEV_URL", "").rstrip("/")
+HOSTED_URL = (os.environ.get("MALSSUMCUT_PUBLIC_URL") or os.environ.get("RENDER_EXTERNAL_URL", "")).rstrip("/")
+if DEV_URL and HOSTED_URL:
+    raise ValueError("Choose hosted or local development mode")
+if DEV_URL:
+    parsed = urlsplit(DEV_URL)
+    networks = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")]
+    address = ipaddress.ip_address(parsed.hostname or "")
+    if parsed.scheme != "http" or parsed.port != PORT or parsed.path or not any(address in n for n in networks):
+        raise ValueError("Development URL must use a private IPv4 address and the server port")
+PUBLIC_URL = DEV_URL or HOSTED_URL
 PUBLIC_HOST = urlsplit(PUBLIC_URL).netloc if PUBLIC_URL else ""
-if PUBLIC_URL and (urlsplit(PUBLIC_URL).scheme != "https" or not PUBLIC_HOST or urlsplit(PUBLIC_URL).path):
+if HOSTED_URL and (urlsplit(HOSTED_URL).scheme != "https" or not PUBLIC_HOST or urlsplit(HOSTED_URL).path):
     raise ValueError("MALSSUMCUT_PUBLIC_URL must be an HTTPS origin")
 ATTEMPTS = defaultdict(deque)
 AUTH_LOCK = threading.Lock()
@@ -74,7 +85,8 @@ class Handler(BaseHTTPRequestHandler):
             return authorization[7:]
         try:
             cookies = SimpleCookie(self.headers.get("Cookie", ""))
-            return cookies["__Host-malssumcut"].value if "__Host-malssumcut" in cookies else ""
+            name = "malssumcut-dev" if DEV_URL else "__Host-malssumcut"
+            return cookies[name].value if name in cookies else ""
         except Exception:
             return ""
 
@@ -93,7 +105,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         if token or clear:
-            self.send_header("Set-Cookie", "__Host-malssumcut=" + (token or "") + "; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=" + ("1209600" if token else "0"))
+            name = "malssumcut-dev" if DEV_URL else "__Host-malssumcut"
+            secure = "" if DEV_URL else "; Secure"
+            self.send_header("Set-Cookie", name + "=" + (token or "") + "; Path=/" + secure + "; HttpOnly; SameSite=Lax; Max-Age=" + ("1209600" if token else "0"))
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -287,6 +301,7 @@ class Handler(BaseHTTPRequestHandler):
                     BUSY = False
 
 if __name__ == "__main__":
-    server = ThreadingHTTPServer(("0.0.0.0" if PUBLIC_URL else "127.0.0.1", PORT), Handler)
-    print(f"말씀컷 http://localhost:{PORT}", flush=True)
+    bind = urlsplit(DEV_URL).hostname if DEV_URL else ("0.0.0.0" if PUBLIC_URL else "127.0.0.1")
+    server = ThreadingHTTPServer((bind, PORT), Handler)
+    print(f"말씀컷 {PUBLIC_URL or f'http://localhost:{PORT}'}", flush=True)
     server.serve_forever()
