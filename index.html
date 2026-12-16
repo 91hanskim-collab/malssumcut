@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7f7f4" />
+  <title>말씀컷 — 설교 영상 편집</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><rect width=%2240%22 height=%2240%22 rx=%2212%22 fill=%22%23e8f1e9%22/><text x=%225%22 y=%2230%22 font-size=%2230%22 fill=%22%234a7960%22>✳</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="말씀컷 홈"><span class="brand-mark">✳</span><span>말씀<span class="brand-light">컷</span></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active"><span class="nav-icon">▣</span> 새 영상 편집 <span class="nav-plus">＋</span></button>
+      <button class="nav-item" id="archive-nav"><span class="nav-icon">◷</span> 저장한 작업</button>
+      <div class="sidebar-bottom"><div class="local-badge"><span class="green-dot"></span> 영상은 내 기기에서 처리돼요</div><div class="profile"><div class="avatar">나</div><div class="profile-label"><strong id="workspace-name">나의 작업실</strong><small>무료 플랜</small></div><button class="more" id="profile-menu-trigger" aria-label="작업실 메뉴 열기" aria-haspopup="menu" aria-expanded="false" aria-controls="profile-menu">···</button><div class="profile-menu hidden" id="profile-menu" role="menu"><button role="menuitem" id="rename-workspace">작업실 이름 바꾸기</button><button role="menuitem" id="youtube-settings">YouTube 연결 설정</button><button role="menuitem" id="workspace-help">도움말</button></div></div></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div class="breadcrumbs">작업실 <span>/</span> <strong>새 영상 편집</strong></div><button class="help-button" id="help-btn">? <span>도움말</span></button></header>
+      <section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> SUNDAY SERVICE · VIDEO EDITOR</div><h1>예배 영상에서<br class="mobile-break"/> <em>말씀만 꺼내 보세요.</em></h1><p>예배 영상을 불러오면 로컬 음성 분석으로 예배 순서별 구간을 제안해요. 확인 후 편집·게시할 수 있어요.</p><button class="mockup-link" id="show-mockup"><span>✳</span> 편집 화면 시안 보기</button></div><div class="heading-art" aria-hidden="true"><div class="art-circle"></div><div class="art-cross">✳</div><div class="art-leaf">⌁</div></div></section>
+
+      <section class="workspace" id="workspace">
+        <div class="upload-card" id="upload-card">
+          <input type="file" id="file-input" accept="video/*" hidden />
+          <div class="upload-inner" id="drop-zone" tabindex="0" role="button" aria-label="예배 영상 업로드">
+            <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="upload-title">예배 영상 파일을 놓아주세요</div><div class="upload-subtitle">또는 <span class="browse-link">파일 찾아보기</span></div><div class="upload-meta"><span>MP4 · MOV · WEBM</span><i></i><span>최대 2GB</span></div>
+          </div>
+        </div>
+        <div class="privacy-note"><span class="lock-icon">♧</span> 원본은 기기에서 처리해요. YouTube 업로드를 누르면 선택한 구간만 전송돼요.</div>
+        <section class="youtube-account-card" id="youtube-account-card" aria-label="YouTube 계정 연결">
+          <div class="account-copy"><span class="account-dot" id="account-dot"></span><div><strong id="account-state">교회 YouTube 계정 연결 안 됨</strong><small id="account-detail">교회 채널을 관리하는 Google 계정으로 연결하세요.</small></div></div>
+          <button class="secondary-button" id="connect-youtube">계정 연결</button>
+        </section>
+        <div class="steps-row"><div class="step-item done"><span class="step-num">1</span><span>영상 선택</span></div><span class="step-connector"></span><div class="step-item" id="step-two"><span class="step-num">2</span><span>구간 편집</span></div><span class="step-connector"></span><div class="step-item" id="step-three"><span class="step-num">3</span><span>게시 설정</span></div><span class="step-connector"></span><div class="step-item" id="step-four"><span class="step-num">4</span><span>YouTube 업로드</span></div></div>
+
+        <section class="editor hidden" id="editor">
+          <div class="editor-top"><div class="file-heading"><div class="video-file-icon">▶</div><div><strong id="file-name">service.mp4</strong><small id="file-meta">영상 불러오는 중…</small></div></div><button class="text-button" id="change-video">다른 영상</button></div>
+          <div class="editor-grid"><div class="preview-wrap"><video id="video" controls playsinline></video><div class="video-empty hidden" id="video-empty">브라우저에서 미리보기를 지원하지 않는 형식이에요.</div></div>
+            <aside class="analysis-panel">
+              <div class="panel-kicker"><span class="sparkle">✳</span> 예배 구간 제안</div>
+              <h2>어떤 순서를 찾을까요?</h2>
+              <p class="panel-copy">로컬 Whisper가 음성을 글로 바꾸고, 순서 전환 표현으로 구간을 제안해요.</p>
+              <fieldset class="order-checks" id="order-options">
+                <legend>합칠 예배 순서 <small>최대 2개</small></legend>
+                <label><input type="checkbox" data-order="sermon" checked> 설교</label>
+                <label><input type="checkbox" data-order="reading"> 성경봉독</label>
+                <label><input type="checkbox" data-order="praise"> 찬양</label>
+                <label><input type="checkbox" data-order="group_prayer"> 기도회</label>
+              </fieldset>
+              <div class="selected-orders" id="selected-orders" aria-label="구간별 시간 편집"></div>
+              <div class="hint hidden" id="combined-warning" role="status"></div>
+              <div class="local-analysis-status" id="local-analysis-status" role="status" aria-live="polite">영상을 불러오면 로컬 분석을 시작해요.</div>
+              <label class="candidate-label hidden" id="candidate-label">구간 후보<select id="candidate-select"></select></label>
+              <div class="time-fields"><label>시작 시간<input id="start-time" type="text" inputmode="numeric" value="00:00" aria-label="선택 구간 시작 시간"/></label><span class="time-dash">—</span><label>끝 시간<input id="end-time" type="text" inputmode="numeric" value="00:00" aria-label="선택 구간 끝 시간"/></label></div>
+              <div class="duration-pill" id="duration-pill">영상 정보를 확인하는 중</div>
+              <button class="primary-button" id="find-sermon"><span>✳</span> 선택 구간 다시 제안</button>
+              <div class="hint" id="analysis-hint">제안은 전환 표현을 기준으로 하므로 시작과 끝을 미리 확인해 주세요.</div>
+            </aside></div>
+          <section class="transcript-card" id="transcript-card"><div class="transcript-header"><div><div class="panel-kicker"><span class="sparkle">✳</span> 음성 분석 자막·원고</div><h2>자막에서 구간 단서를 찾아요.</h2><p>SRT 또는 VTT 자막을 불러오면 문장을 고치고, 자막 시각으로 시작·끝 후보를 제안할 수 있어요.</p></div><div class="transcript-tools"><input type="file" id="transcript-file" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden /><button class="secondary-button" id="load-transcript">SRT / VTT 불러오기</button><button class="secondary-button" id="download-srt" disabled>수정 자막 저장</button></div></div><div class="transcript-empty" id="transcript-empty"><span>▤</span><strong>자막 파일이 아직 없어요</strong><small>YouTube 자막 파일이나 방송 프로그램에서 내보낸 SRT/VTT를 선택해 주세요.</small></div><div class="transcript-loaded hidden" id="transcript-loaded"><div class="transcript-toolbar"><span id="transcript-info">자막 0줄</span><input id="transcript-search" type="search" placeholder="자막에서 찾기" aria-label="자막 검색" /><button class="text-button" id="suggest-from-transcript">자막으로 설교 제안</button></div><div class="transcript-rows" id="transcript-rows"></div></div><div class="transcript-hint" id="transcript-hint">자막 분석은 도입·마무리 표현을 찾는 보조 기능이에요. 영상과 함께 확인해 주세요.</div></section>
+          <div class="timeline-card"><div class="timeline-header"><strong>구간 미리보기</strong><span id="timeline-label">시작과 끝 시간을 조정해 보세요</span></div><div class="timeline"><div class="timeline-track"><div class="timeline-selection" id="selection"><span class="handle left"></span><span class="selection-label">설교 구간</span><span class="handle right"></span></div><button class="playhead" id="playhead" aria-label="재생 위치"></button></div><div class="timeline-ticks"><span>00:00</span><span id="mid-tick">00:00</span><span id="end-tick">00:00</span></div></div><div class="timeline-actions"><button class="secondary-button" id="preview-clip">▶ 합친 구간 미리보기</button><span class="cut-info">선택한 구간 <strong id="selected-duration">—</strong></span><button class="secondary-button" id="export-btn" disabled>파일로 저장</button></div><div class="export-status hidden" id="export-status"></div></div>
+          <section class="publish-card" id="publish-card">
+            <div class="publish-heading"><div><div class="panel-kicker"><span class="sparkle">✳</span> 마지막 단계</div><h2>YouTube 게시 설정</h2><p>선택한 구간을 교회 채널에 올릴 정보를 입력해요.</p></div><div class="youtube-mark">▶</div></div>
+            <div class="publish-grid"><label class="publish-field">설교 제목<input id="sermon-topic" type="text" maxlength="100" placeholder="예: 은혜로 살아가기" /></label><label class="publish-field">설교자<input id="sermon-speaker" type="text" maxlength="60" placeholder="예: 홍길동 목사" /></label><label class="publish-field">성경 본문<input id="sermon-passage" type="text" maxlength="80" placeholder="예: 에베소서 2:8–10" /></label><label class="publish-field">예배 날짜<input id="service-date" type="date" /></label><label class="publish-field full-field">YouTube 영상 제목 <span class="field-count" id="title-count">0 / 100</span><input id="youtube-title" type="text" maxlength="100" placeholder="게시할 영상 제목" /></label>
+              <label class="publish-field description-field">설명 <span class="field-count">선택 사항</span><textarea id="youtube-description" maxlength="5000" rows="4" placeholder="설교 본문, 예배 날짜, 교회 안내 등을 입력하세요."></textarea></label>
+              <label class="publish-field privacy-field">공개 범위<select id="youtube-privacy"><option value="private">비공개 · 나만 보기</option><option value="unlisted">일부 공개 · 링크가 있는 사람</option><option value="public">공개 · 누구나 보기</option></select></label>
+            </div>
+            <div class="publish-tools"><button class="secondary-button" id="generate-metadata">설명 초안 만들기</button><button class="text-button" id="save-draft">작업 저장</button></div>
+            <button class="upload-youtube-button" id="upload-youtube" disabled><span>▶</span> <b id="upload-order-label">선택</b> 영상 YouTube에 업로드</button>
+            <div class="upload-progress hidden" id="upload-progress"><div class="progress-heading"><strong id="upload-status">업로드 준비 중</strong><span id="upload-percent">0%</span></div><div class="progress-bar"><span id="progress-fill"></span></div><a class="uploaded-link hidden" id="uploaded-link" target="_blank" rel="noopener">YouTube에서 영상 보기 ↗</a></div>
+            <div class="publish-note" id="publish-note">업로드를 시작하면 선택한 구간이 MP4 영상으로 변환되어 Google/YouTube로 전송됩니다. 기본 공개 범위는 비공개예요.</div>
+          </section>
+        </section>
+
+        <div class="bottom-note"><span class="note-mark">✳</span><div><strong>좋은 말씀은 더 많은 사람에게 닿도록.</strong><span>설교 영상 편집, 복잡한 도구 없이 가볍게 시작해요.</span></div></div>
+      </section>
+      <footer>말씀컷 <span>·</span> 아직 실험 중인 작은 도구예요.</footer>
+    </main>
+  </div>
+  <div class="toast hidden" id="toast" role="status"></div>
+  <div class="modal-backdrop hidden" id="modal"><div class="modal"><button class="modal-close" id="modal-close">×</button><div class="modal-icon">✳</div><h2>말씀컷 사용 안내</h2><p>원본 영상은 브라우저 안에서 열려요. YouTube 업로드를 누르면 선택한 구간이 Google/YouTube로 전송됩니다. 구간 추천은 영상 길이를 바탕으로 만든 임시 제안이니 미리 확인해 주세요.</p><button class="primary-button" id="modal-ok">알겠어요</button></div></div>
+  <div class="modal-backdrop hidden" id="rename-modal"><form class="modal rename-form" id="rename-form"><button type="button" class="modal-close" id="rename-close" aria-label="닫기">×</button><div class="modal-icon">✳</div><h2>작업실 이름 바꾸기</h2><label for="workspace-name-input">작업실 이름</label><input id="workspace-name-input" maxlength="30" value="나의 작업실" /><div class="rename-actions"><button type="button" class="secondary-button" id="rename-cancel">취소</button><button type="submit" class="primary-button">저장</button></div></form></div>
+  <div class="modal-backdrop hidden" id="archive-modal"><section class="modal archive-modal" role="dialog" aria-modal="true" aria-labelledby="archive-title"><button class="modal-close" id="archive-close" aria-label="닫기">×</button><div class="modal-icon">◷</div><h2 id="archive-title">저장한 작업</h2><p>작업 정보는 이 브라우저에만 저장돼요. 영상 원본은 저장되지 않으니 다시 열 때 파일을 선택해 주세요.</p><div id="archive-list" class="archive-list"></div><button class="primary-button" id="archive-done">닫기</button></section></div>
+  <div class="modal-backdrop mockup-backdrop hidden" id="mockup-modal"><section class="mockup-modal" role="dialog" aria-modal="true" aria-labelledby="mockup-title"><button class="modal-close" id="mockup-close" aria-label="시안 닫기">×</button><div class="mockup-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> SAMPLE EDITOR</div><h2 id="mockup-title">AI가 찾은 설교 구간을<br class="mockup-mobile-break"/> 미리 보고 다듬어요.</h2><p>아래 시간과 문구는 편집 흐름을 보여주기 위한 예시예요.</p></div><span class="sample-badge">시안 · 샘플 영상</span></div><div class="mockup-body"><div class="mockup-left"><div class="sample-player"><div class="sample-cross"></div><div class="sample-lights"></div><button class="sample-play" aria-label="샘플 재생">▶</button><span class="sample-video-caption">주일예배 · 말씀 선포</span><span class="sample-video-time">18:42 / 47:16</span></div><div class="mock-transcript"><span class="transcript-time">18:39</span><div><strong>설교 시작 단서</strong><p>“오늘 우리에게 주시는 말씀을 함께 나누겠습니다.”</p></div><span class="cue-tag">말씀 도입</span></div><div class="mock-transcript muted-transcript"><span class="transcript-time">47:11</span><div><strong>설교 마침 단서</strong><p>“이 말씀을 붙들고 함께 기도하겠습니다.”</p></div><span class="cue-tag end-cue">마무리</span></div></div><aside class="mockup-right"><div class="suggestion-label"><span class="suggestion-dot"></span> 설교 구간 제안 <span class="sample-confidence">예시 91%</span></div><div class="mock-range-fields"><label>시작<input value="18:42" aria-label="예시 설교 시작 시간" readonly /></label><span>—</span><label>끝<input value="47:16" aria-label="예시 설교 끝 시간" readonly /></label></div><div class="mock-range-duration">설교 약 28분 34초</div><div class="mock-cues"><strong>이런 단서를 함께 살펴요</strong><span>말씀 도입 표현</span><span>설교자 화자 전환</span><span>마무리 기도 전환</span></div><div class="mockup-timeline-wrap"><div class="mockup-timeline-title"><strong>전체 예배 타임라인</strong><small>1:03:20</small></div><div class="mockup-ruler"><span>00:00</span><span>15:50</span><span>31:40</span><span>47:30</span><span>1:03:20</span></div><div class="mockup-track"><i class="mock-sermon-range"><b></b><em>설교 후보</em><b></b></i><i class="mock-playhead"></i></div><div class="mock-track-legend"><span>예배 영상 전체</span><span><i></i> 검토할 구간</span></div></div><div class="mockup-actions"><button class="mock-preview-button" id="mock-preview">▶ 합친 구간 미리보기</button><button class="mock-adjust-button" id="mock-adjust">확인 후 구간 사용</button></div><div class="mockup-feedback hidden" id="mock-feedback" role="status">예시 화면이에요. 실제 영상에서는 미리보기 후 시작·끝을 조정할 수 있어요.</div></aside></div><div class="mockup-footer"><span>AI 추천은 초안이에요. 미리보기 후 사람이 확인하고 게시해요.</span><button id="mockup-done">닫기</button></div></section></div>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script src="local-analysis.js"></script>
+  <script src="hosted-ui.js"></script>
+</body>
+</html>
