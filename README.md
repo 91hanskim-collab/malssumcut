@@ -129,3 +129,11 @@ JavaScript 원본 설정이 필요합니다. 설정 전에는 MP4를 내려받�
 “설교 시작 10초 전”, “설교 끝 5초 후”처럼 앞뒤 시간도 조정할 수 있습니다.
 구간은 원본 영상 시간순으로 연결되며 후보와 시작·끝 시간은 직접 수정할 수 있습니다.
 요청 해석은 무료 한국어 규칙을 사용하고 음성 인식은 Whisper를 사용합니다.
+
+## 웹 사용 통계
+
+공개 GitHub Pages 앱에서 방문자가 통계 수집에 동의한 경우에만 Google 애널리틱스 4 태그를 로드합니다. 로컬 개발 환경에서는 수집하지 않습니다. 방문자는 페이지 하단의 통계 설정에서 동의를 변경할 수 있습니다.
+
+측정 이벤트는 page_view, analysis_started, analysis_completed, edit_requested, export_completed, youtube_upload_completed입니다. 영상, 파일명, 자막, 요청 문장과 게시 메타데이터는 이벤트에 포함하지 않습니다. 파일 저장은 브라우저 다운로드 방식에서 다운로드 시작 시점에 기록됩니다.
+
+[말씀컷 GA4 대시보드](https://analytics.google.com/analytics/web/#/a421065105p570335317/reports/intelligenthome)의 보고서에서 실시간 및 참여도 → 이벤트를 확인하세요. 일반 보고서 반영에는 시간이 걸릴 수 있으며 동의하지 않은 방문자는 집계되지 않습니다.

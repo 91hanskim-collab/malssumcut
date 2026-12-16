@@ -172,6 +172,7 @@ document.querySelector('#export-btn').addEventListener('click',async()=>{
     const blob=await createSelectedClip();
     if(handle){const writable=await handle.createWritable();await writable.write(blob);await writable.close()}
     else{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+    window.MalssumMetrics?.track('export_completed');
     status.textContent='합친 영상을 저장했어요.';showToast('영상 저장을 완료했어요.');
   }catch(err){if(err.name!=='AbortError')status.textContent=err.message||'영상 저장에 실패했어요.';else status.classList.add('hidden')}
   finally{updateRange()}
@@ -249,6 +250,7 @@ document.querySelector('#upload-youtube').addEventListener('click',async()=>{
     setProgress(.35,'YouTube로 업로드하는 중');
     const result=await startResumableUpload(accessToken,blob,metadata,value=>setProgress(.35+value*.65,'YouTube로 업로드하는 중'));
     if(!result.id)throw new Error('YouTube에서 영상 ID를 받지 못했어요.');
+    window.MalssumMetrics?.track('youtube_upload_completed');
     const link=document.querySelector('#uploaded-link');link.href=`https://youtu.be/${result.id}`;link.textContent='YouTube에서 영상 보기 ↗';link.classList.remove('hidden');
     setProgress(1,'YouTube 업로드 완료');document.querySelector('#step-four').classList.add('done');saveDraft();showToast(currentOrderName()+' 영상이 교회 YouTube 계정에 올라갔어요.');
   }catch(err){status.textContent='업로드를 완료하지 못했어요';document.querySelector('#publish-note').textContent=err.message;showToast(err.message)}

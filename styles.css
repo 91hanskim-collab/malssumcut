@@ -102,3 +102,11 @@
 .edit-request-form small{font-size:12px;line-height:1.5;color:#617469}
 .edit-request-form .primary-button{width:100%;margin:0}
 @media(max-width:760px){.edit-request-form textarea{font-size:16px}}
+
+.analytics-consent[hidden], #analytics-settings[hidden]{display:none}
+.analytics-consent{position:fixed;bottom:12px;left:12px;right:12px;z-index:1000;max-width:650px;margin:auto;padding:16px 20px;background:#fff;color:#243e31;border:1px solid #ccdace;border-radius:12px;box-shadow:0 4px 24px #183e3026;font-size:14px}
+.analytics-consent p{margin:0 0 10px;line-height:1.55}
+.analytics-consent div{display:flex;gap:8px}
+.analytics-consent button,#analytics-settings{cursor:pointer;background:#fff;color:#243e31;border:1px solid #9bb5a1;border-radius:7px;padding:7px 16px;font:inherit}
+#analytics-settings{padding:3px 8px}
+footer a{color:inherit;text-decoration:underline}

@@ -118,6 +118,7 @@ candidateSelect.addEventListener('change',()=>useCandidate(Number(candidateSelec
 
 async function analyzeLocally(){
   if(!currentFile||!duration||analysisRunning)return;
+  window.MalssumMetrics?.track('analysis_started');
   const file=currentFile;
   analysisRunning=true;localResult=null;analyzedFile=file;orderRanges={};candidateIndexes={};
   loadActiveOrder();
@@ -128,6 +129,7 @@ async function analyzeLocally(){
       const {analyze}=await import('./browser-engine.js');
       const result=await analyze(file,duration,message=>{analysisStatus.textContent=message});
       if(currentFile!==file)return;
+      window.MalssumMetrics?.track('analysis_completed');
       localResult=result;
       transcriptCues=result.cues;currentTranscriptName='Whisper 자막';
       document.querySelector('#transcript-search').value='';renderTranscript();
@@ -150,6 +152,7 @@ async function analyzeLocally(){
       if(!reply.ok||job.state==='error')throw new Error(job.error||'분석 작업을 확인할 수 없어요.');
       if(job.state==='done'){
         if(currentFile!==file)return;
+        window.MalssumMetrics?.track('analysis_completed');
         localResult=job.result;
         transcriptCues=localResult.cues;currentTranscriptName='Whisper 로컬 자막';
         document.querySelector('#transcript-search').value='';renderTranscript();
@@ -176,6 +179,7 @@ requestForm.addEventListener('submit',async e=>{
   if(!currentFile||!duration){analysisStatus.textContent='영상을 먼저 선택해 주세요.';return}
   const parsed=parseEditRequest(requestInput.value);
   if(parsed.error){analysisStatus.textContent=parsed.error;return}
+  window.MalssumMetrics?.track('edit_requested');
   selectedOrders=parsed.orders;activeOrder=selectedOrders[0];
   requestOptions={startBefore:parsed.startBefore,endAfter:parsed.endAfter};
   if(localResult&&analyzedFile===currentFile)applyAnalyzedRequest();
