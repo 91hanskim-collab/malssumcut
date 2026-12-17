@@ -64,6 +64,21 @@
               <div class="hint" id="analysis-hint">제안은 전환 표현을 기준으로 하므로 시작과 끝을 미리 확인해 주세요.</div>
             </aside></div>
           <section class="transcript-card" id="transcript-card"><div class="transcript-header"><div><div class="panel-kicker"><span class="sparkle">✳</span> 음성 분석 자막·원고</div><h2>자막에서 구간 단서를 찾아요.</h2><p>SRT 또는 VTT 자막을 불러오면 문장을 고치고, 자막 시각으로 시작·끝 후보를 제안할 수 있어요.</p></div><div class="transcript-tools"><input type="file" id="transcript-file" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden /><button class="secondary-button" id="load-transcript">SRT / VTT 불러오기</button><button class="secondary-button" id="download-srt" disabled>수정 자막 저장</button></div></div><div class="transcript-empty" id="transcript-empty"><span>▤</span><strong>자막 파일이 아직 없어요</strong><small>YouTube 자막 파일이나 방송 프로그램에서 내보낸 SRT/VTT를 선택해 주세요.</small></div><div class="transcript-loaded hidden" id="transcript-loaded"><div class="transcript-toolbar"><span id="transcript-info">자막 0줄</span><input id="transcript-search" type="search" placeholder="자막에서 찾기" aria-label="자막 검색" /><button class="text-button" id="suggest-from-transcript">자막으로 설교 제안</button></div><div class="transcript-rows" id="transcript-rows"></div></div><div class="transcript-hint" id="transcript-hint">자막 분석은 도입·마무리 표현을 찾는 보조 기능이에요. 영상과 함께 확인해 주세요.</div></section>
+          <section class="production-card" aria-labelledby="production-title">
+            <div class="panel-kicker"><span class="sparkle">✳</span> 영상 마무리</div>
+            <h2 id="production-title">영상 품질과 교회 화면</h2>
+            <p>설정을 선택하면 합친 영상의 미리보기와 저장에 적용돼요.</p>
+            <label class="production-toggle"><input id="enhance-audio" type="checkbox" /> <span><strong>음성 선명화</strong><small>잡음과 저음을 줄이고 목소리를 보정해요. 찬양이 포함되면 먼저 들어보세요.</small></span></label>
+            <label class="production-toggle"><input id="burn-captions" type="checkbox" checked /> <span><strong>자동 자막 넣기</strong><small id="caption-option-hint">Whisper 분석 또는 자막 파일을 불러오면 사용할 수 있어요.</small></span></label>
+            <label class="production-toggle"><input id="church-template" type="checkbox" /> <span><strong>교회 영상 템플릿</strong><small>영상 시작 5초 동안 교회 이름과 제목을 표시해요.</small></span></label>
+            <div class="production-fields" id="template-fields" hidden>
+              <label>교회 이름<input id="template-church" maxlength="60" placeholder="예: 은혜교회" /></label>
+              <label>영상 제목<input id="template-title" maxlength="100" placeholder="비워 두면 설교 제목 사용" /></label>
+              <label>화면 색상<select id="template-style"><option value="forest">초록과 크림</option><option value="navy">남색과 금색</option></select></label>
+              <small>교회 이름과 색상은 이 브라우저에 저장돼요.</small>
+            </div>
+            <button type="button" class="secondary-button" id="selected-srt" disabled>선택 구간 자막 저장</button>
+          </section>
           <div class="timeline-card"><div class="timeline-header"><strong>구간 미리보기</strong><span id="timeline-label">시작과 끝 시간을 조정해 보세요</span></div><div class="timeline"><div class="timeline-track"><div class="timeline-selection" id="selection"><span class="handle left"></span><span class="selection-label">설교 구간</span><span class="handle right"></span></div><button class="playhead" id="playhead" aria-label="재생 위치"></button></div><div class="timeline-ticks"><span>00:00</span><span id="mid-tick">00:00</span><span id="end-tick">00:00</span></div></div><div class="timeline-actions"><button class="secondary-button" id="preview-clip">▶ 합친 구간 미리보기</button><span class="cut-info">선택한 구간 <strong id="selected-duration">—</strong></span><button class="secondary-button" id="export-btn" disabled>파일로 저장</button></div><div class="export-status hidden" id="export-status"></div></div>
           <section class="publish-card" id="publish-card">
             <div class="publish-heading"><div><div class="panel-kicker"><span class="sparkle">✳</span> 마지막 단계</div><h2>YouTube 게시 설정</h2><p>선택한 구간을 교회 채널에 올릴 정보를 입력해요.</p></div><div class="youtube-mark">▶</div></div>
@@ -83,6 +98,11 @@
       <footer>말씀컷 <span>·</span> 아직 실험 중인 작은 도구예요. <a href="privacy.html">개인정보 안내</a> <button type="button" id="analytics-settings" hidden>통계 설정</button></footer>
     </main>
   </div>
+  <dialog id="production-preview" class="production-preview">
+    <div class="production-preview-head"><strong>영상 마무리 미리보기</strong><button type="button" class="secondary-button" id="close-production-preview">닫기</button></div>
+    <p id="production-preview-status" role="status">설정을 적용한 영상을 만들고 있어요.</p>
+    <video id="production-preview-video" controls playsinline hidden></video>
+  </dialog>
   <div class="toast hidden" id="toast" role="status"></div>
   <div class="modal-backdrop hidden" id="modal"><div class="modal"><button class="modal-close" id="modal-close">×</button><div class="modal-icon">✳</div><h2>말씀컷 사용 안내</h2><p>원본 영상은 브라우저 안에서 열려요. YouTube 업로드를 누르면 선택한 구간이 Google/YouTube로 전송됩니다. 구간 추천은 영상 길이를 바탕으로 만든 임시 제안이니 미리 확인해 주세요.</p><button class="primary-button" id="modal-ok">알겠어요</button></div></div>
   <div class="modal-backdrop hidden" id="rename-modal"><form class="modal rename-form" id="rename-form"><button type="button" class="modal-close" id="rename-close" aria-label="닫기">×</button><div class="modal-icon">✳</div><h2>작업실 이름 바꾸기</h2><label for="workspace-name-input">작업실 이름</label><input id="workspace-name-input" maxlength="30" value="나의 작업실" /><div class="rename-actions"><button type="button" class="secondary-button" id="rename-cancel">취소</button><button type="submit" class="primary-button">저장</button></div></form></div>
@@ -95,6 +115,7 @@
   <script src="analytics.js"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
+  <script src="production-ui.js"></script>
   <script src="edit-request.js"></script>
   <script src="local-analysis.js"></script>
   <script src="hosted-ui.js"></script>

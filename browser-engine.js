@@ -69,10 +69,25 @@ export async function analyze(file,duration,progress=()=>{}){
     return {duration,cues,candidates:suggest(cues,duration)};
   }finally{worker?.terminate();resource?.close()}
 }
-export async function render(file,ranges,onProgress=()=>{}){
+export async function render(file,ranges,onProgress=()=>{},options={}){
   let resource;
   try{
     resource=await engine(()=>onProgress(0));const {ff}=resource;await mount(ff,file);
+    const {mapCaptions,writeCaptionSequence,writeTemplate}=await import('./production-render.js');
+    const captions=mapCaptions(options.captions||[],ranges);
+    const total=ranges.reduce((sum,r)=>sum+r.end-r.start,0);
+    const args=['-i','/source/input'];
+    let input=1, captionInput=null, templateInput=null;
+    if(captions.length){
+      await writeCaptionSequence(ff,captions,total);
+      captionInput=input++;args.push('-f','concat','-safe','0','-i','captions.txt');
+    }
+    const width=Math.max(2,Math.floor((options.width||1920)/2)*2);
+    const height=Math.max(2,Math.floor((options.height||1080)/2)*2);
+    if(options.template){
+      await writeTemplate(ff,options.template,width,height);
+      templateInput=input++;args.push('-i','template.png');
+    }
     ff.on('progress',({progress})=>onProgress(Math.max(0,Math.min(1,progress||0))));
     const filters=[];
     ranges.forEach(({start,end},i)=>{
@@ -80,9 +95,22 @@ export async function render(file,ranges,onProgress=()=>{}){
       filters.push(`[0:a]atrim=start=${start}:end=${end},asetpts=PTS-STARTPTS[a${i}]`);
     });
     const inputs=ranges.map((_,i)=>`[v${i}][a${i}]`).join('');
-    filters.push(`${inputs}concat=n=${ranges.length}:v=1:a=1[vout][aout]`);
-    let code=await ff.exec(['-i','/source/input','-filter_complex',filters.join(';'),'-map','[vout]','-map','[aout]','-c:v','libx264','-preset','ultrafast','-crf','25','-c:a','aac','-movflags','+faststart','output.mp4']);
-    if(code!==0)throw new Error('영상 편집에 실패했어요. 원본에 오디오가 있는지, 기기 메모리가 충분한지 확인해 주세요.');
+    filters.push(`${inputs}concat=n=${ranges.length}:v=1:a=1[vbase][abase]`);
+    let videoLabel='vbase';
+    if(captionInput!==null){
+      filters.push(`[${captionInput}:v]format=rgba,scale=${width}:-2[caption]`);
+      filters.push(`[${videoLabel}][caption]overlay=0:H-h-${Math.round(width*.025)}:eof_action=pass[vcap]`);
+      videoLabel='vcap';
+    }
+    if(templateInput!==null){
+      filters.push(`[${templateInput}:v]format=rgba,scale=${width}:${height}[template]`);
+      filters.push(`[${videoLabel}][template]overlay=0:0:enable='lt(t,5)'[vtemplate]`);
+      videoLabel='vtemplate';
+    }
+    if(options.enhanceAudio)filters.push('[abase]highpass=f=80,afftdn=nf=-25,equalizer=f=2500:t=q:w=1:g=2,alimiter=limit=0.95[aout]');
+    else filters.push('[abase]anull[aout]');
+    let code=await ff.exec([...args,'-filter_complex',filters.join(';'),'-map',`[${videoLabel}]`,'-map','[aout]','-c:v','libx264','-preset','ultrafast','-crf','25','-c:a','aac','-movflags','+faststart','output.mp4']);
+    if(code!==0)throw new Error('영상 편집에 실패했어요. 원본 오디오와 기기 메모리를 확인하고 보정 설정을 조정해 주세요.');
     const data=await ff.readFile('output.mp4');onProgress(1);return new Blob([data],{type:'video/mp4'});
   }finally{resource?.close()}
 }

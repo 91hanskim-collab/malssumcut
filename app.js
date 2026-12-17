@@ -102,6 +102,12 @@ endInput.addEventListener('blur', () => { const n=parseTime(endInput.value); if 
 document.querySelector('#preview-clip').addEventListener('click', async () => {
   const ranges=getCombinedRanges(), error=combinedRangeError(ranges);
   if(error)return showToast(error);
+  const options=window.getProductionOptions?.()||{};
+  const needsRender=options.enhanceAudio||options.captions?.some(c=>ranges.some(r=>c.end>r.start&&c.start<r.end))||options.template;
+  if(needsRender){
+    video.pause();video.ontimeupdate=null;video.onended=null;
+    return window.previewProductionClip();
+  }
   video.ontimeupdate=null;video.pause();
   let index=0,transition=false;
   const advance=async()=>{
@@ -145,9 +151,10 @@ async function createSelectedClip(onProgress=()=>{}) {
   const ranges=getCombinedRanges(),error=combinedRangeError(ranges);
   if(!currentFile||error)throw new Error(error||'영상을 먼저 선택해 주세요.');
   onProgress(0);
-  if(window.APP_CONFIG?.browserProcessing){
+  const options=window.getProductionOptions?.()||{};
+  if(window.APP_CONFIG?.browserProcessing||options.enhanceAudio||options.captions?.length||options.template){
     const {render}=await import('./browser-engine.js');
-    return render(currentFile,ranges,onProgress);
+    return render(currentFile,ranges,onProgress,{...options,width:video.videoWidth,height:video.videoHeight});
   }
   const response=await fetch('/api/render',{method:'POST',headers:{
     'X-Malssumcut-Local':'1','Content-Type':'application/octet-stream',
@@ -280,6 +287,7 @@ function parseCaptionFile(raw) {
 }
 function renderTranscript() {
   const rows=document.querySelector('#transcript-rows');rows.replaceChildren();
+  window.updateProductionCaptions?.();
   const search=document.querySelector('#transcript-search').value.trim().toLocaleLowerCase();
   const visible=transcriptCues.map((cue,index)=>({cue,index})).filter(({cue})=>!search||cue.text.toLocaleLowerCase().includes(search));
   visible.forEach(({cue,index})=>{
